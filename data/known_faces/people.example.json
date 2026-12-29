@@ -1,0 +1,10 @@
+{
+  "Alice": {
+    "relationship": "daughter",
+    "notes": "Usually visits in the morning"
+  },
+  "Bob": {
+    "relationship": "caregiver",
+    "notes": "Helps with afternoon medication"
+  }
+}

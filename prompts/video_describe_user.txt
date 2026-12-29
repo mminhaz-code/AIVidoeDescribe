@@ -1,0 +1,3 @@
+{context_line}Clip window: {wall_clock_start} to {wall_clock_end} (duration: {duration_sec:.1f}s).
+{media_hint}
+Describe only what is visually observed in this clip using the required JSON schema.

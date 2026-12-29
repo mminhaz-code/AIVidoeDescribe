@@ -1,0 +1,4 @@
+Below are reference photos of known people, followed by a target video frame.
+Identify ONLY the known people who clearly appear in the target frame.
+If a person does not clearly match any reference photo, do NOT guess—return an empty matches list.
+Return ONLY valid JSON: {"matches": [{"name": "ExactReferenceName", "confidence": 0.0, "reason": "brief visual reason"}]}.

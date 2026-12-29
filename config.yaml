@@ -1,0 +1,63 @@
+openrouter:
+  base_url: "https://openrouter.ai/api/v1"
+  api_key_env: "OPENROUTER_API_KEY"
+  request_delay_sec: 5.0          # Respect free-tier RPM/TPM limits
+  bad_request_retries: 1          # Retry once on HTTP 400 Bad Request only; 0 retries on 429/5xx
+  cache_enabled: true             # Cache exact LLM/VLM responses on disk
+  cache_dir: ".llm_cache"         # Relative to --workspace (or absolute path)
+
+prompts:
+  video_describe_system: "prompts/video_describe_system.txt"
+  video_describe_user: "prompts/video_describe_user.txt"
+  face_vlm_fallback: "prompts/face_vlm_fallback.txt"
+  consolidate_system: "prompts/consolidate_system.txt"
+  qa_system: "prompts/qa_system.txt"
+
+video_describe:
+  model: "google/gemma-4-26b-a4b-it:free"
+  input_mode: "grid"              # "grid" (1 tiled contact sheet, lowest tokens), "frames", or "video"
+  chunk_duration_sec: 30          # Default 30-60s; tunable down to 10s
+  fps: 0.2                        # 0.2 fps = 1 candidate frame every 5s (up to 6 tiles per 30s chunk)
+  max_width: 384                  # Used for "frames" and "video" modes
+  crf: 34                         # High MP4 compression (used when input_mode="video")
+  jpeg_qscale: 8                  # FFmpeg JPEG quality 2(best)-31(smallest) for raw extracted frames
+  # Contact-sheet ("grid") ViT-friendly sizing
+  grid_cols: 3
+  grid_rows: 2
+  tile_width: 256                 # Multiple of 16/32; 3x2 sheet stays compact (~768x384-512)
+  jpeg_quality: 75                # Pillow JPEG quality for stitched contact sheet (1-95)
+  # Local CPU pre-filtering (OpenCV) to drop blurry/duplicate frames & skip static chunks
+  skip_static_chunks: true        # Skip VLM API call (0 tokens) when entire chunk matches prior scene
+  static_scene_threshold: 4.5     # 0-255 grayscale MAD; lower = stricter (0 disables)
+  frame_diff_threshold: 4.5       # Drop near-identical consecutive frames inside a chunk (0 disables)
+  min_blur_variance: 25.0         # Drop motion-blurred frames below Laplacian variance (0 disables)
+  strip_audio: true               # Keep POC payloads small; audio can be enabled later
+  temperature: 0.2
+  pass_prev_summary_context: true # Pass 1-sentence prior context for continuity
+
+face_recognition:
+  sample_interval_sec: 30         # Sparse frame sampling interval
+  known_faces_dir: "known_faces"  # Relative to --workspace (or absolute path)
+  insightface:
+    model_pack: "buffalo_l"       # Or "buffalo_sc" for lighter/faster CPU inference
+    det_size: [640, 640]
+    providers: ["CPUExecutionProvider"]
+    high_confidence_threshold: 0.45     # Cosine similarity >= 0.45 -> confirmed match
+    low_confidence_threshold: 0.30      # 0.30..0.45 -> ambiguous (eligible for VLM fallback)
+  vlm_fallback:
+    enabled: true
+    model: "google/gemma-4-31b-it:free"
+    temperature: 0.1
+    max_fallback_calls_per_run: 20      # Safety cap on free-tier API calls
+    max_reference_people: 10
+
+consolidation:
+  model: "nvidia/nemotron-3.5-lightning:free"
+  window_minutes: 5
+  max_compacted_minutes: 30             # Force a new block after 30 mins even if static
+  temperature: 0.2
+  never_compact_tags: ["medication", "person_arrived", "person_left", "safety_event"]
+
+qa:
+  model: "nvidia/nemotron-3.5-lightning:free"
+  temperature: 0.1

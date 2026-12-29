@@ -1,0 +1,42 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Generated run outputs & default local workspace
+runs/
+workspace/
+
+# Cached InsightFace ONNX models & LLM/VLM response cache
+.cache/
+.llm_cache/
+
+# Personal media & biometric data (keep directory placeholders and examples only)
+data/videos/*
+!data/videos/.gitkeep
+data/known_faces/*
+!data/known_faces/.gitkeep
+!data/known_faces/people.example.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS & Editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

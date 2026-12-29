@@ -1,0 +1,13 @@
+.git
+.gitignore
+.env
+.cache
+runs
+data
+Docs
+CodeSnippets
+__pycache__
+*.pyc
+.venv
+.vscode
+.idea
